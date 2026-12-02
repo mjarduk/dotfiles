@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ config, lib, pkgs, ... }:
 let
   uid = toString config.users.users.jenkins.uid;
   runtimeDir = "/run/user/${uid}";
@@ -22,7 +22,7 @@ in
 
   services.jenkins = {
     environment.DOCKER_HOST = dockerHost;
-    packages = [ docker ];
+    packages = [ docker pkgs.bash pkgs.git pkgs.openssh config.nix.package ];
   };
 
   systemd.services.jenkins = {
