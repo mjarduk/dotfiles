@@ -28,6 +28,11 @@ in
   systemd.services.jenkins = {
     wants = [ imageUnit ];
     after = [ imageUnit ];
+
+    serviceConfig = {
+      ProtectHome = lib.mkForce "tmpfs";
+      BindReadOnlyPaths = [ runtimeDir ];
+    };
   };
 
   systemd.services.homelab-polyglot-image = {
