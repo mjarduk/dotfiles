@@ -8,6 +8,15 @@
     ./nix-ld.nix
   ];
 
+  nixpkgs.overlays = [ (final: prev: {
+    inherit (prev.lixPackageSets.stable)
+      nixpkgs-review
+      nix-eval-jobs
+      nix-fast-build
+      colmena;
+  }) ];
+
+  nix.package = pkgs.lixPackageSets.stable.lix;
   nix.settings = {
     http-connections = 128;
     connect-timeout = 5;
@@ -158,4 +167,14 @@
   systemd.tmpfiles.rules = [
     "L+ /usr/lib/dri - - - - /run/opengl-driver/lib/dri"
   ];
+
+  virtualisation.virtualbox.host.enable = true;
+  virtualisation.virtualbox.host.enableExtensionPack = true;
+
+  users.extraGroups.vboxusers.members = [ "mjarduk" ];
+  users.extraGroups.docker.members = [ "mjarduk" ];
+
+  virtualisation.docker = {
+    enable = true;
+  };
 }

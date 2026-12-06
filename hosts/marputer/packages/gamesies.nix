@@ -13,5 +13,6 @@
     mixxx
     gimp
     krita
+    anki
   ];
 }
