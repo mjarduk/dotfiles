@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ lib, pkgs, i3Host, ... }:
 let
   i3status-peak-wrapper = pkgs.writeShellApplication {
     name = "i3status-peak-wrapper";
@@ -62,8 +62,40 @@ let
       done
     '';
   };
+  inherit (i3Host) wallpaperCommand syncthingTray wireless ethernet temperaturePath extraDisk;
+
+  temperatureBlock = lib.optionalString (temperaturePath != null) ''
+    cpu_temperature 0 {
+            format = "%degrees°C"
+            path = "${temperaturePath}"
+    }
+  '';
+  extraDiskBlock = lib.optionalString (extraDisk != null) ''
+    disk "${extraDisk}" {
+            format = "${builtins.baseNameOf extraDisk} %avail"
+    }
+  '';
 in {
-  xdg.configFile."i3/config".source = ./i3/config;
-  xdg.configFile."i3status/config".source = ./i3/config_status;
+  imports = [ ./shell.nix ./termfilechooser.nix ];
+
+  xdg.configFile."i3/config".text = builtins.replaceStrings
+    [ "@wallpaperCommand@" "@syncthingTray@" ]
+    [
+      (lib.optionalString (wallpaperCommand != null) "exec --no-startup-id ${wallpaperCommand}")
+      (lib.optionalString syncthingTray "exec --no-startup-id syncthingtray")
+    ]
+    (builtins.readFile ./config);
+
+  xdg.configFile."i3status/config".text = builtins.replaceStrings
+    [ "@wireless@" "@ethernet@" "@temperatureOrder@" "@extraDiskOrder@" "@temperatureBlock@" "@extraDiskBlock@" ]
+    [
+      wireless
+      ethernet
+      (lib.optionalString (temperaturePath != null) ''order += "cpu_temperature 0"'')
+      (lib.optionalString (extraDisk != null) ''order += "disk ${extraDisk}"'')
+      temperatureBlock
+      extraDiskBlock
+    ]
+    (builtins.readFile ./config_status);
   home.packages = [ i3status-peak-wrapper ];
 }

@@ -1,7 +1,6 @@
 { ... }: {
   imports = [
     ./terminal.nix
-    ./wm.nix
     ./desktop.nix
     ./audio.nix
     ./code.nix

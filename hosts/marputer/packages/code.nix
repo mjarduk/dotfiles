@@ -25,5 +25,4 @@
   ];
 
   programs.direnv.nix-direnv.enable = true;
-  programs.bat.enable = true;
 }

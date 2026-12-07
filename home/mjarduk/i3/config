@@ -4,10 +4,10 @@ font pango:Cozette 9
 
 exec --no-startup-id dex --autostart --environment i3
 exec --no-startup-id feh --bg-fill ~/.config/i3/wallpaper.jpg
-exec --no-startup-id /mnt/drive_b/Projects/Misc/wallpaper/result/bin/lion -s 2
+@wallpaperCommand@
 
 exec --no-startup-id nm-applet
-exec --no-startup-id syncthingtray
+@syncthingTray@
 exec --no-startup-id picom
 exec --no-startup-id keepassxc --minimized
 exec --no-startup-id xscreensaver --no-splash

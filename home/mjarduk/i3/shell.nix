@@ -1,6 +1,6 @@
-{ lib, config, pkgs, ... }: {
+{ lib, config, pkgs, osConfig, ... }: {
   programs.zsh.shellAliases = {
-    switch = lib.mkForce "sudo nixos-rebuild switch --flake ${config.home.homeDirectory}/dots#marputer; omz reload";
+    switch = lib.mkForce "sudo nixos-rebuild switch --flake ${config.home.homeDirectory}/dots#${osConfig.networking.hostName}; omz reload";
     cat = "bat -pp";
   };
 

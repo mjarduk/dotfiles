@@ -8,11 +8,11 @@ general {
 }
 
 order += "volume master"
-order += "cpu_temperature 0"
-order += "wireless wlp2s0"
-order += "ethernet enp3s0"
+@temperatureOrder@
+order += "wireless @wireless@"
+order += "ethernet @ethernet@"
 order += "disk /"
-order += "disk /mnt/drive_b"
+@extraDiskOrder@
 order += "load"
 order += "memory"
 order += "tztime local"
@@ -23,17 +23,14 @@ volume master {
         device = "pulse"
 }
 
-cpu_temperature 0 {
-        format = "%degrees°C"
-        path = "/sys/class/thermal/thermal_zone1/temp"
-}
+@temperatureBlock@
 
-wireless wlp2s0 {
+wireless @wireless@ {
         format_up = "W: (%quality at %essid) %ip"
         format_down = "W: down"
 }
 
-ethernet enp3s0 {
+ethernet @ethernet@ {
         format_up = "E: %ip (%speed)"
         format_down = "E: down"
 }
@@ -42,9 +39,7 @@ disk "/" {
         format = "/ %avail"
 }
 
-disk "/mnt/drive_b" {
-        format = "drive_b %avail"
-}
+@extraDiskBlock@
 
 load {
         format = "L: %1min"

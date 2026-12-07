@@ -1,7 +1,15 @@
-{ settings, pkgs, config, home-manager, inputs, ... }:
+{ settings, pkgs, config, home-manager, ... }:
 {
   imports = [
     home-manager.nixosModules.home-manager
+    (import ../common/i3-desktop.nix {
+      wireless = "wlp2s0";
+      ethernet = "enp3s0";
+      temperaturePath = "/sys/class/thermal/thermal_zone1/temp";
+      extraDisk = "/mnt/drive_b";
+      wallpaperCommand = "/mnt/drive_b/Projects/Misc/wallpaper/result/bin/lion -s 2";
+      syncthingTray = true;
+    })
     ./packages
     ./ntc.nix
     ./overlays.nix
@@ -30,15 +38,6 @@
     ];
   };
 
-  home-manager.users.mjarduk = {
-    imports = [ ../../home/mjarduk ./i3.nix ./shell.nix ./termfilechooser.nix ];
-  };
-  home-manager.backupFileExtension = ".bak";
-  home-manager.extraSpecialArgs = {
-    homeDirectory = "/home/mjarduk";
-    inherit inputs;
-  };
-
   networking.networkmanager.enable = true;
 
   services.syncthing = {
@@ -52,8 +51,6 @@
 
   time.timeZone = "Europe/Moscow";
 
-  services.xserver.enable = true;
-  services.xserver.windowManager.i3.enable = true;
   services.xserver.videoDrivers = [ "nvidia" ];
 
   services.openssh.enable = true;
@@ -72,55 +69,7 @@
     powerOnBoot = true;
   };
 
-  services.displayManager.ly.enable = true;
-  services.displayManager.defaultSession = "none+i3";
   services.blueman.enable = true;
-  services.udisks2.enable = true;
-
-  services.pipewire = {
-    enable = true;
-    pulse.enable = true;
-  };
-  security.rtkit.enable = true;
-
-  i18n.inputMethod = {
-    enable = true;
-    type = "fcitx5";
-    fcitx5.addons = with pkgs; [
-      fcitx5-mozc
-    ];
-  };
-
-  fonts.packages = with pkgs; [
-    cozette
-    noto-fonts
-    twemoji-color-font
-    liberation_ttf
-    corefonts
-    times-newer-roman
-  ];
-
-  # force fontconfig to use monochrome emoji fonts like cozette's before color emojis
-  fonts.fontconfig.localConf = ''
-    <?xml version="1.0"?>
-    <!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
-    <fontconfig>
-      <match target="pattern">
-        <test name="lang" compare="contains">
-          <string>und-zsye</string>
-        </test>
-        <edit name="color" mode="assign">
-          <bool>false</bool>
-        </edit>
-      </match>
-    </fontconfig>
-  '';
-
-  xdg.portal = {
-    enable = true;
-    extraPortals = [ pkgs.xdg-desktop-portal-termfilechooser ];
-    config.common."org.freedesktop.impl.portal.FileChooser" = [ "termfilechooser" ];
-  };
 
   hardware.enableRedistributableFirmware = true;
 
@@ -153,15 +102,6 @@
   programs.gnupg.agent = {
     enable = true;
     pinentryPackage = pkgs.pinentry-rofi;
-  };
-
-  xdg.terminal-exec = {
-    enable = true;
-    settings = {
-      default = [
-        "alacritty.desktop"
-      ];
-    };
   };
 
   systemd.tmpfiles.rules = [
