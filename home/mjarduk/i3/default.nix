@@ -1,4 +1,4 @@
-{ lib, pkgs, i3Host, ... }:
+{ lib, pkgs, osConfig, i3Host, ... }:
 let
   i3status-peak-wrapper = pkgs.writeShellApplication {
     name = "i3status-peak-wrapper";
@@ -75,16 +75,51 @@ let
             format = "${builtins.baseNameOf extraDisk} %avail"
     }
   '';
-in {
-  imports = [ ./shell.nix ./termfilechooser.nix ];
-
-  xdg.configFile."i3/config".text = builtins.replaceStrings
+  i3Config = builtins.replaceStrings
     [ "@wallpaperCommand@" "@syncthingTray@" ]
     [
       (lib.optionalString (wallpaperCommand != null) "exec --no-startup-id ${wallpaperCommand}")
       (lib.optionalString syncthingTray "exec --no-startup-id syncthingtray")
     ]
     (builtins.readFile ./config);
+
+  swayConfig = builtins.replaceStrings
+    [
+      "exec --no-startup-id feh --bg-fill ~/.config/i3/wallpaper.jpg"
+      "exec --no-startup-id picom"
+      "exec --no-startup-id xscreensaver --no-splash"
+      "tiling_drag modifier titlebar"
+      "xscreensaver-command -lock"
+      "exec --no-startup-id flameshot gui"
+      "bindsym $mod+Shift+r restart"
+      "i3-nagbar"
+      "Do you really want to exit i3? This will end your X session."
+      "Yes, exit i3"
+      "i3-msg exit"
+      "exec --no-startup-id "
+    ]
+    [
+      ''exec sh -c 'test ! -r "$HOME/.config/i3/wallpaper.jpg" || exec ${pkgs.swaybg}/bin/swaybg -i "$HOME/.config/i3/wallpaper.jpg" -m fill' ''
+      ""
+      ""
+      ""
+      "swaylock -f"
+      ''exec sh -c 'region=$(${pkgs.slurp}/bin/slurp) && ${pkgs.grim}/bin/grim -g "$region" - | ${pkgs.wl-clipboard}/bin/wl-copy' ''
+      "bindsym $mod+Shift+r reload"
+      "swaynag"
+      "Do you really want to exit Sway?"
+      "Yes, exit Sway"
+      "swaymsg exit"
+      "exec "
+    ]
+    i3Config;
+in {
+  imports = [ ./shell.nix ./termfilechooser.nix ];
+
+  xdg.configFile."i3/config".text = i3Config;
+  xdg.configFile."sway/config" = lib.mkIf osConfig.programs.sway.enable {
+    text = swayConfig + "\ninclude /etc/sway/config.d/*\n";
+  };
 
   xdg.configFile."i3status/config".text = builtins.replaceStrings
     [ "@wireless@" "@ethernet@" "@temperatureOrder@" "@extraDiskOrder@" "@temperatureBlock@" "@extraDiskBlock@" ]
