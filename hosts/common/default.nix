@@ -52,10 +52,10 @@
   ];
 
   services.fstrim.enable = settings.bareMetal or false;
-  services.journald.extraConfig = ''
-    SystemMaxUse=500M
-    MaxRetentionSec=1month
-  '';
+  services.journald.settings.Journal = {
+    "SystemMaxUse" = "500M";
+    "MaxRetentionSec" = "1month";
+  };
 
   powerManagement.cpuFreqGovernor = lib.mkIf (settings.bareMetal or false) "performance";
 

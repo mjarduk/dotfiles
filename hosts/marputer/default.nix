@@ -124,9 +124,9 @@
 
   hardware.enableRedistributableFirmware = true;
 
-  services.scx = {
+  services.scx-loader = {
     enable = true;
-    scheduler = "scx_lavd";
+    config.default_sched = "scx_lavd";
   };
 
   services.printing = {
@@ -152,7 +152,7 @@
 
   programs.gnupg.agent = {
     enable = true;
-    pinentryPackage = pkgs.pinentry-gtk2;
+    pinentryPackage = pkgs.pinentry-rofi;
   };
 
   xdg.terminal-exec = {

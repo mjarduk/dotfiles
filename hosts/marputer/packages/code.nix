@@ -4,7 +4,7 @@
     zed-editor
     uv
     jetbrains.idea
-    jetbrains.rider
+    # jetbrains.rider
     python314
     gcc
     sbcl
